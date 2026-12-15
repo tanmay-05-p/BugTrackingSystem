@@ -1,3 +1,14 @@
+## 📸 Application Screenshots
+
+### Dashboard
+![Bug Tracking Dashboard](screenshots/Dashboard.png)
+
+### Add New Bug
+![Add Bug](screenshots/Add%20Bug.png)
+
+### Bug Details
+![Bug Details](screenshots/Bug%20Details.png)
+
 # 🐞 Bug Tracking System
 
 A web-based Bug Tracking System developed using **Java Spring Boot and MySQL** to help manage, monitor and track software bugs efficiently.
