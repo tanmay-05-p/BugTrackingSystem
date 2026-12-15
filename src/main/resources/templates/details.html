@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #172b4d;
+            margin-top: 0;
+        }
+
+        .detail {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .value {
+            color: #222;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 20px;
+            background: #172b4d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #29466f;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Bug Details</h1>
+
+    <div class="detail">
+        <span class="label">Bug ID</span>
+        <span class="value" th:text="${bug.id}"></span>
+    </div>
+
+    <div class="detail">
+        <span class="label">Title</span>
+        <span class="value" th:text="${bug.title}"></span>
+    </div>
+
+    <div class="detail">
+        <span class="label">Description</span>
+        <span class="value" th:text="${bug.description}"></span>
+    </div>
+
+    <div class="detail">
+        <span class="label">Severity</span>
+        <span class="value" th:text="${bug.severity}"></span>
+    </div>
+
+    <div class="detail">
+        <span class="label">Status</span>
+        <span class="value" th:text="${bug.status}"></span>
+    </div>
+
+    <div class="detail">
+        <span class="label">Assigned To</span>
+        <span class="value" th:text="${bug.assignee}"></span>
+    </div>
+
+    <a href="/" class="back-btn">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

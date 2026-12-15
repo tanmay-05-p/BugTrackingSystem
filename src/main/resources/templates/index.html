@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracking System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #172b4d;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            padding: 5px 12px 35px;
+        }
+
+        .brand span {
+            color: #77a7ff;
+        }
+
+        .nav-title {
+            color: #9aabc5;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            color: #dce6f5;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #294875;
+            color: white;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            color: #172b4d;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #7b8799;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .top-label {
+            background: #e5edff;
+            color: #3156a3;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* Summary cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30, 50, 80, 0.05);
+            border: 1px solid #edf0f5;
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            color: #778397;
+            font-size: 14px;
+            font-weight: normal;
+        }
+
+        .summary-card h1 {
+            margin: 13px 0 0;
+            font-size: 31px;
+            color: #243b64;
+        }
+
+        .summary-card.total {
+            border-top: 4px solid #3156a3;
+        }
+
+        .summary-card.open {
+            border-top: 4px solid #e58a32;
+        }
+
+        .summary-card.progress {
+            border-top: 4px solid #d5a72c;
+        }
+
+        .summary-card.resolved {
+            border-top: 4px solid #26965b;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card,
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            border: 1px solid #edf0f5;
+            box-shadow: 0 3px 12px rgba(30, 50, 80, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .section-heading {
+            margin: 0 0 20px;
+            color: #243b64;
+            font-size: 18px;
+        }
+
+        .chart-card canvas {
+            width: 100% !important;
+            max-height: 280px;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            font-size: 14px;
+            background: #fff;
+            color: #263247;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #4774c5;
+            box-shadow: 0 0 0 3px rgba(49, 86, 163, 0.08);
+        }
+
+        textarea {
+            grid-column: span 2;
+            resize: vertical;
+        }
+
+        button {
+            background: #3156a3;
+            color: white;
+            border: none;
+            padding: 12px 21px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 17px;
+        }
+
+        button:hover {
+            background: #243f7c;
+        }
+
+        /* Search and filters */
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-form input {
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .filter-form select {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .filter-form button {
+            margin-top: 0;
+        }
+
+        .clear-link {
+            padding: 12px;
+            color: #3156a3;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            min-width: 750px;
+        }
+
+        th,
+        th,
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0f5;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        th {
+            background: #f5f7fb;
+            color: #34445e;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        td {
+            color: #263247;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        th {
+            background: #f5f7fb;
+            color: #64728a;
+            font-weight: bold;
+        }
+
+        td {
+            color: #46546a;
+        }
+
+        tr:hover td {
+            background: #fafbfe;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #edf2fc;
+            color: #3156a3;
+        }
+
+        /* Severity Indicators */
+        .severity {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .severity-critical {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .severity-high {
+            color: #c2410c;
+            background: #ffedd5;
+        }
+
+        .severity-medium {
+            color: #a16207;
+            background: #fef9c3;
+        }
+
+        .severity-low {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .edit-link {
+            color: #3156a3;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .delete {
+            color: #d34444;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #7b8493;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #929bad;
+            font-size: 12px;
+            padding: 10px;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 1050px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                padding: 5px 10px 15px;
+            }
+
+            .nav-title {
+                display: none;
+            }
+
+            .nav-link {
+                display: inline-block;
+                margin: 3px;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 16px;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px;
+            }
+
+            .summary-card h1 {
+                font-size: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            textarea {
+                grid-column: span 1;
+            }
+
+            .filter-form {
+                flex-direction: column;
+            }
+
+            .top-label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">Bug<span>Track</span></div>
+
+        <div class="nav-title">Main Menu</div>
+
+        <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+        <a href="#add-bug" class="nav-link">＋ Add New Bug</a>
+        <a href="#bug-list" class="nav-link">☷ All Reported Bugs</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar" id="dashboard">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p class="subtitle">Manage, track and monitor your software bugs.</p>
+            </div>
+
+            <div class="top-label">Bug Management System</div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+
+            <div class="summary-card total">
+                <h3>Total Bugs</h3>
+                <h1 th:text="${totalBugs}">0</h1>
+            </div>
+
+            <div class="summary-card open">
+                <h3>Open Bugs</h3>
+                <h1 th:text="${openBugs}">0</h1>
+            </div>
+
+            <div class="summary-card progress">
+                <h3>In Progress</h3>
+                <h1 th:text="${inProgressBugs}">0</h1>
+            </div>
+
+            <div class="summary-card resolved">
+                <h3>Resolved Bugs</h3>
+                <h1 th:text="${resolvedBugs}">0</h1>
+            </div>
+
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+
+            <div class="chart-card">
+                <h2 class="section-heading">Bugs by Status</h2>
+                <canvas id="statusChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2 class="section-heading">Bugs by Severity</h2>
+                <canvas id="severityChart"></canvas>
+            </div>
+
+        </div>
+
+        <!-- Add Bug Form -->
+        <section class="card" id="add-bug">
+
+            <h2 class="section-heading">＋ Add New Bug</h2>
+
+            <form action="/bugs/add" method="post">
+
+                <div class="form-grid">
+
+                    <input type="text"
+                           name="title"
+                           placeholder="Bug Title"
+                           maxlength="255"
+                           required>
+
+                    <input type="text"
+                           name="assignee"
+                           placeholder="Assigned To"
+                           maxlength="100">
+
+                    <textarea name="description"
+                              placeholder="Describe the bug..."
+                              rows="3"></textarea>
+
+                    <select name="severity">
+                        <option value="">Select Severity</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+
+                    <select name="status">
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+
+                </div>
+
+                <button type="submit">Add Bug</button>
+
+            </form>
+
+        </section>
+
+        <!-- Bug List -->
+        <section class="card" id="bug-list">
+
+            <h2 class="section-heading">All Reported Bugs</h2>
+            <a  href="/bugs/export/csv"
+                style="display:inline-block;
+                        background:#26965b;
+                        color:white;
+                        padding:11px 18px;
+                        border-radius:7px;
+                        text-decoration:none;
+                        font-size:14px;
+                        font-weight:bold;
+                        margin-bottom:20px;">
+                    ↓ Export CSV
+            </a>
+
+            <!-- Search and Filters -->
+            <form action="/" method="get" class="filter-form">
+
+                <input type="text"
+                       name="keyword"
+                       placeholder="Search bugs by title..."
+                       th:value="${keyword}">
+
+                <select name="severity">
+                    <option value="">All Severities</option>
+                    <option value="Low" th:selected="${selectedSeverity == 'Low'}">Low</option>
+                    <option value="Medium" th:selected="${selectedSeverity == 'Medium'}">Medium</option>
+                    <option value="High" th:selected="${selectedSeverity == 'High'}">High</option>
+                    <option value="Critical" th:selected="${selectedSeverity == 'Critical'}">Critical</option>
+                </select>
+
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option value="Open" th:selected="${selectedStatus == 'Open'}">Open</option>
+                    <option value="In Progress" th:selected="${selectedStatus == 'In Progress'}">In Progress</option>
+                    <option value="Resolved" th:selected="${selectedStatus == 'Resolved'}">Resolved</option>
+                </select>
+
+                <button type="submit">Apply Filters</button>
+
+                <a href="/" class="clear-link">Clear</a>
+
+            </form>
+
+            <!-- Bugs Table -->
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Assignee</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="bug : ${bugs}">
+                            <td th:text="${bug.id}"></td>
+                            <td>
+                                <strong th:text="${bug.title}"></strong>
+                            </td>
+                            <td th:text="${bug.description}"></td>
+                            <td>
+                                <span class="severity"
+                                    th:text="${bug.severity}"
+                                    th:classappend="${bug.severity == 'Critical' ? ' severity-critical' : (bug.severity == 'High' ? ' severity-high' : (bug.severity == 'Medium' ? ' severity-medium' : ' severity-low'))}">
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status" th:text="${bug.status}"></span>
+                            </td>
+                            <td th:text="${bug.assignee}"></td>
+
+                            <td>
+                                <a class="edit-link"
+                                    th:href="@{/bugs/details/{id}(id=${bug.id})}">
+                                    View Details
+                                </a>
+                                
+                                <a class="edit-link"
+                                    th:href="@{/bugs/edit/{id}(id=${bug.id})}">
+                                    Edit
+                                </a>
+
+                                <a class="delete"
+                                   th:href="@{/bugs/delete/{id}(id=${bug.id})}"
+                                   onclick="return confirm('Are you sure you want to delete this bug?')">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(bugs)}">
+                            <td colspan="7" class="empty">
+                                No bugs reported yet.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            Bug Tracking System | Dashboard
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Chart Data -->
+<script th:inline="javascript">
+
+    const statusData = /*[[${statusCounts}]]*/ {};
+    const severityData = /*[[${severityCounts}]]*/ {};
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: Object.keys(statusData),
+            datasets: [{
+                data: Object.values(statusData),
+                backgroundColor: [
+                    '#e58a32',
+                    '#d5a72c',
+                    '#26965b',
+                    '#3156a3',
+                    '#888888'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true
+        }
+    });
+
+    new Chart(document.getElementById('severityChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(severityData),
+            datasets: [{
+                label: 'Number of Bugs',
+                data: Object.values(severityData),
+                backgroundColor: '#4774c5',
+                borderRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html> 

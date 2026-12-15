@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Bug</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            padding: 30px;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #243b64;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce6;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #3156a3;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #68758a;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit Bug Details</h2>
+
+    <form th:action="@{/bugs/update}" method="post">
+
+        <input type="hidden" name="id" th:value="${bug.id}">
+
+        <label>Bug Title</label>
+        <input type="text" name="title"
+               th:value="${bug.title}"
+               maxlength="255" required>
+
+        <label>Bug Description</label>
+        <textarea name="description" rows="4"
+                  th:text="${bug.description}"></textarea>
+
+        <label>Severity</label>
+        <select name="severity">
+            <option value="Low" th:selected="${bug.severity == 'Low'}">Low</option>
+            <option value="Medium" th:selected="${bug.severity == 'Medium'}">Medium</option>
+            <option value="High" th:selected="${bug.severity == 'High'}">High</option>
+            <option value="Critical" th:selected="${bug.severity == 'Critical'}">Critical</option>
+        </select>
+
+        <label>Status</label>
+        <select name="status">
+            <option value="Open" th:selected="${bug.status == 'Open'}">Open</option>
+            <option value="In Progress" th:selected="${bug.status == 'In Progress'}">In Progress</option>
+            <option value="Resolved" th:selected="${bug.status == 'Resolved'}">Resolved</option>
+        </select>
+
+        <label>Assigned To</label>
+        <input type="text" name="assignee"
+               th:value="${bug.assignee}"
+               maxlength="100">
+
+        <button type="submit">Update Bug</button>
+
+        <a href="/" class="back">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
